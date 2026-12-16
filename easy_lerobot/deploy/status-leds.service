@@ -1,0 +1,27 @@
+# Status LEDs of the Raspberry Pi (deploy/status_leds.py). See deploy/README.md.
+# Paths assume user "lerobot" and the repository in ~/LeRobot_dev.
+[Unit]
+Description=easy_lerobot status LEDs
+# Deliberately no network dependency: it has to show that the Pi is still booting.
+
+[Service]
+Type=simple
+User=lerobot
+# gpio: the LEDs, video: vcgencmd (under-voltage flag)
+SupplementaryGroups=gpio video
+# /run/status-leds: gpiozero (lgpio) needs a writable working directory, and the
+# "booted" flag has to survive a restart of this service but not a reboot.
+RuntimeDirectory=status-leds
+RuntimeDirectoryPreserve=yes
+WorkingDirectory=/run/status-leds
+# The system Python: Raspberry Pi OS ships gpiozero for it.
+ExecStart=/usr/bin/python3 /home/lerobot/LeRobot_dev/easy_lerobot/deploy/status_leds.py
+# While the system is shutting down, leave red (GPIO22) on. pinctrl keeps the level after this
+# service is gone; deploy/status-leds-off.sh turns it off at the very end of the shutdown.
+ExecStopPost=/bin/sh -c 'test "$$(systemctl is-system-running)" != stopping || /usr/bin/pinctrl set 22 op dh'
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

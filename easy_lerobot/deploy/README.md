@@ -61,6 +61,29 @@ GPIO3（5 番ピン）と GND（6 番ピン）の間にタクトスイッチを�
 - デスクトップが自動ログインで動いていると、デスクトップの部品（rpd-common の `pwrkey.desktop`）が電源ボタンの処理を止めるため、シャットダウンしない。画面をつながずに使うなら、`sudo raspi-config nonint do_boot_behaviour B1` で文字の画面で起動するようにする
 - シャットダウンでは全プロセスに SIGTERM が送られる。ミラー中でも後片付けが走る（`core/break_as_interrupt.py`）
 
+## 状態表示 LED（任意）
+
+| LED | ピン | 意味 |
+|---|---|---|
+| 青 | GPIO17（11 番） | 起動中。画面が応答すると消える |
+| 緑 | GPIO27（13 番） | 起動完了。電源を切るまで点いたまま |
+| 赤 | GPIO22（15 番） | エラー。解消すると消える |
+
+シャットダウン中は赤が点き、停止処理が終わると消える。赤が消えて数秒たってから電源を抜く。
+
+GND は 9 番ピン。赤になるのは、起動が 180 秒で終わらない、画面が応答しない、直前のミラーか録画がエラーで終わった、電圧が下がっている、のいずれか。ラズパイ自体が固まった場合は表示できない。LED は状態の目安で、安全装置ではない。
+
+```bash
+sudo usermod -aG gpio,video lerobot
+sudo cp ~/LeRobot_dev/easy_lerobot/deploy/status-leds.service /etc/systemd/system/
+sudo install -m 755 ~/LeRobot_dev/easy_lerobot/deploy/status-leds-off.sh /usr/lib/systemd/system-shutdown/
+sudo systemctl daemon-reload
+sudo systemctl enable --now status-leds
+journalctl -u status-leds -n 20           # 動かないときはここを見る
+```
+
+電源を入れた直後から青を点けるには、`/boot/firmware/config.txt` の最後に `gpio=17=op,dh` を足して再起動する。
+
 ## ログ
 
 `easy_lerobot/logs/` に残る（git 管理外。再起動しても消えない）。
