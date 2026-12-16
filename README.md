@@ -1,10 +1,82 @@
 # LeRobot_dev — SO-ARM101 開発用フォーク
 
 このリポジトリは [huggingface/lerobot](https://github.com/huggingface/lerobot)（version **0.6.2**）をベースにした、SO-ARM101（Seeed Studio キット）向けの開発用フォークです。
-本家のコードには手を入れず、Windows 開発環境の設定・補助スクリプト・解説資料を追加しています。
 
-> **このセクションの位置づけ**
-> このファイルの先頭から「本家 README（ここから下は upstream のまま）」の見出しまでが、このフォーク独自のセットアップ手順です。
+## このリポジトリは何か
+
+**ロボットに詳しくない人でも、SO-ARM101 を「つなぐ → 手本を見せる → 学習させる → 自分で動く」まで体験できる道具を作る**ためのリポジトリです。5 人のチーム（ハード、データ収集、学習、評価・推論、基盤）で開発しています。
+
+中心は、ブラウザで操作するアプリ `easy_lerobot/`（Streamlit 製）です。LeRobot の難しいコマンドを画面のボタンに置き換えます。展示では、アームの横に置いた Raspberry Pi 4 でアプリを動かし、スマホから操作します。
+
+SO-ARM101 は、同じ形のアームを 2 台使います。
+
+- **リーダー**：人が手で持って動かす側
+- **フォロワー**：リーダーの動きをまねる側（学習後は自分で動く）
+
+### いまできること
+
+| 機能 | 状態 |
+|---|---|
+| mirrorMODE（リーダーの動きをフォロワーに映す。開始前に姿勢を自動で合わせる） | 実装済み。PC と Raspberry Pi |
+| 手本の録画（LearnMODE の「録画」） | 実装済み。PC 用 |
+| 学習（LearnMODE の「学習」） | **画面は未実装**。コマンドで行う |
+| 学習したモデルで動かす（LearnMODE の「実行」） | **画面は未実装** |
+| スマホからの操作、パスワードの入口、電源投入で自動起動 | 実装済み（Raspberry Pi） |
+| 状態表示 LED（青＝起動中、緑＝起動完了、赤＝エラー） | 実装済み。赤の点灯は実機で未確認 |
+
+学習は GPU のある PC で行います。Raspberry Pi には LeRobot 本体と torch を入れません。
+
+### フォルダーの案内
+
+| 場所 | 中身 |
+|---|---|
+| `easy_lerobot/` | アプリ本体。`app.py`（入口とパスワード）、`views/`（各画面）、`core/`（アームの判別、姿勢合わせ、ミラーと録画の管理）、`deploy/`（Raspberry Pi への入れ方）、`openspec/`（仕様） |
+| `dev_scripts/` | アームを直接扱う道具。ミラー（`mirror_leader.py`）、ID の割り当て、可動域の記録など |
+| `dev_calibration/` | この班のアーム 2 台の校正値 |
+| `dev_docs/` | 設計の図と資料（HTML、draw.io。ブラウザで開く） |
+| `so101_project/` | SO-101 の組み立て、安全な道具、シミュレーション、計画の資料。独自の作業ルール（`so101_project/AGENTS.md`）がある |
+| `src/lerobot/` ほか | 本家 LeRobot。変更は SO-101 の wrist_roll の継ぎ目対応などに限る |
+
+### まず動かす
+
+アームがなくても画面は開けます（画面右上の歯車からテストモードにできます）。
+
+```powershell
+cd easy_lerobot
+```
+
+```powershell
+uv sync --locked
+```
+
+```powershell
+Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
+```
+
+`secrets.toml` の `app_password` を好きな値に書き換えてから、起動します（見本の値のままでは入れません）。
+
+```powershell
+uv run streamlit run app.py
+```
+
+Raspberry Pi に入れる手順は [`easy_lerobot/deploy/README.md`](./easy_lerobot/deploy/README.md) を読んでください。
+
+### 安全に使うために
+
+- フォロワーを動かす操作は、必ず最初にリーダーの姿勢へゆっくり合わせます。この間もアームは動くので、手と物を離してください。
+- アームを止められるように、電源をすぐ抜ける状態にしておいてください。
+- LED は状態の目安で、安全装置ではありません。
+
+### 開発の進め方
+
+- 仕様は [OpenSpec](./easy_lerobot/openspec/) で管理します。大きな変更は、先に `easy_lerobot/openspec/changes/` に提案を書きます。
+- 作業は班ごとにブランチを作り、プルリクエストで `main` に取り込みます。
+- パスワードと `.streamlit/secrets.toml` はコミットしません。
+
+---
+
+> **ここから下の位置づけ**
+> 以下から「本家 README（ここから下は upstream のまま）」の見出しまでが、開発環境のセットアップ手順です。
 > それより下は本家 LeRobot の README をそのまま残しています。
 > 手順は **2026-10-15 時点、Windows 11 + uv 0.12.5 + Python 3.12.14** の実機で確認しました。
 > 確認できていない手順には **（未検証）** と明記しています。
@@ -165,7 +237,7 @@ python -c "import serial.tools.list_ports as l; print([(p.device, p.description)
 | `dev_scripts/random_servo.py` | Feetech サーボを、起動時の姿勢の周りでランダムに動かす単体テスト用スクリプト |
 | `dev_docs/LeRobot_system_map_detailed.html` | LeRobot × SO-ARM101 のデータの流れを示す対話型の図（ブラウザで開く） |
 
-本家のソースコード（`src/lerobot/`）は変更していません。
+この表は 2026-10-15 時点の追加分です。その後の追加は冒頭の「フォルダーの案内」を参照してください。本家のソースコード（`src/lerobot/`）の変更は、SO-101 の wrist_roll の継ぎ目対応（PR #12）などに限っています。
 
 ---
 
