@@ -1,5 +1,6 @@
 """Small UI pieces shared by the pages."""
 
+import os
 import tempfile
 from pathlib import Path
 
@@ -10,9 +11,23 @@ import streamlit as st
 TEST_MODE_FLAG = Path(tempfile.gettempdir()) / "easy_lerobot" / "test_mode.flag"
 
 
+def _loopback_only() -> bool:
+    return st.get_option("server.address") == "127.0.0.1"
+
+
+def local_run() -> bool:
+    """Started by run_local.py on this PC: served to this PC only, so no password is asked."""
+    return os.environ.get("EASY_LEROBOT_LOCAL") == "1" and _loopback_only()
+
+
+def local_demo() -> bool:
+    """run_local.py --demo: the local run without arms (test mode is forced on)."""
+    return local_run() and os.environ.get("EASY_LEROBOT_LOCAL_DEMO") == "1"
+
+
 def test_mode() -> bool:
     """True while the UI runs without hardware (fake ports, motors and processes)."""
-    return TEST_MODE_FLAG.is_file()
+    return local_demo() or TEST_MODE_FLAG.is_file()
 
 
 def set_test_mode(on: bool):
@@ -56,7 +71,7 @@ const watcher = () => {
   d.head.appendChild(css);
   const cover = d.createElement("div");
   cover.id = "el-offline";
-  cover.innerHTML = '<div class="spin"></div><div>ラズパイと接続が切れました</div>' +
+  cover.innerHTML = '<div class="spin"></div><div>アプリと接続が切れました</div>' +
     '<small>シャットダウン中・再起動中は操作できません。<br>戻ったら自動で再開します。</small>';
   d.body.appendChild(cover);
   let misses = 0;

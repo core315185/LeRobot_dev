@@ -25,6 +25,8 @@ from pathlib import Path
 
 from serial.tools import list_ports
 
+from core.ui import test_mode
+
 if sys.platform == "win32":
     _DEFAULT_LEADER, _DEFAULT_FOLLOWER = "COM19", "COM20"
 else:
@@ -59,6 +61,8 @@ def present_ports() -> set[str]:
     On Linux a port may be named by a symlink such as /dev/serial/by-id/...,
     so the by-id names of present devices are included as well.
     """
+    if test_mode():
+        return {"DEMO_LEADER", "DEMO_FOLLOWER"}
     ports = {p.device for p in list_ports.comports()}
     if sys.platform != "win32" and BY_ID_DIR.is_dir():
         ports |= {str(p) for p in BY_ID_DIR.iterdir() if os.path.realpath(p) in ports}
@@ -127,6 +131,9 @@ def detect(boards: tuple[str, ...]) -> Detection:
 
 def arm_ports(allow_detect: bool = True) -> tuple[str, str]:
     """(leader port, follower port) by the precedence in the module docstring."""
+    if test_mode():
+        _cache["detection"] = Detection(skipped="テストモード")
+        return "DEMO_LEADER", "DEMO_FOLLOWER"
     env_leader = os.environ.get("EASY_LEROBOT_LEADER_PORT")
     env_follower = os.environ.get("EASY_LEROBOT_FOLLOWER_PORT")
     if env_leader or env_follower:

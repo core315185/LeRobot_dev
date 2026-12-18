@@ -13,7 +13,7 @@ import time
 
 import streamlit as st
 
-from core.ui import apply_theme, connection_guard, festival_badge, page_title
+from core.ui import apply_theme, connection_guard, festival_badge, local_run, page_title
 
 # The value shipped in secrets.toml.example; refusing it keeps the app closed until a real password is set.
 EXAMPLE_PASSWORD = "change-me"
@@ -26,7 +26,7 @@ apply_theme()
 
 def password_entered() -> bool:
     """Show the password form until the right password is given; True once it was."""
-    if st.session_state.get("authenticated"):
+    if local_run() or st.session_state.get("authenticated"):
         return True
     try:
         expected = st.secrets["app_password"]

@@ -2,7 +2,7 @@ import streamlit as st
 
 from core import startup
 from core.help import help_button
-from core.ui import festival_badge, page_title, set_test_mode, test_mode, test_mode_badge
+from core.ui import festival_badge, local_demo, page_title, set_test_mode, test_mode, test_mode_badge
 
 MODES = [
     ("mirrorMODE", "views/mirror_mode.py", "リーダーの動きをフォロワーに映す"),
@@ -53,6 +53,7 @@ with st.container(horizontal=True, horizontal_alignment="right", key="gear_row")
             "テストモード",
             key="_test_mode_toggle",
             value=test_mode(),
+            disabled=local_demo(),
             on_change=on_test_mode_change,
             help="アームをつながずに画面の流れだけを確かめます。ポート・モーター・ミラー・録画はすべて偽物になります。",
         )
@@ -61,6 +62,8 @@ festival_badge()
 page_title("easy_lerobot", "ロボットアームを動かしてみよう")
 
 test_mode_badge()
+if local_demo():
+    st.info("ローカル体験モード：ラズパイ・アームなしで操作できます。ミラーと録画は模擬動作です。")
 st.write("使うモードを選んでください。")
 
 for col, (name, page, caption) in zip(st.columns(2), MODES):
@@ -79,6 +82,9 @@ def startup_log() -> startup.StartupLog:
 @st.fragment(run_every=2)
 def readiness():
     """Boot log after power-on; refreshes on its own so nobody has to reload the page."""
+    if test_mode():
+        st.success("準備完了 — テストモードでは基板・カメラ・校正ファイルは不要です。")
+        return
     log = startup_log()
     checks = startup.run_checks()
     log.update(checks)
