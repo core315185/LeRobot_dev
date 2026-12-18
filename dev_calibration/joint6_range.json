@@ -1,0 +1,13 @@
+{
+  "id": 6,
+  "direction": "gripper, MIN -> MAX towards larger ticks (no seam); L6 1050 <-> F6 1946, L6 2327 <-> F6 3513",
+  "min": {
+    "L6": 1050,
+    "F6": 1946
+  },
+  "max": {
+    "L6": 2327,
+    "F6": 3513
+  },
+  "measured": "2026-12-07, torque off on both, gripper moved by hand end to end"
+}

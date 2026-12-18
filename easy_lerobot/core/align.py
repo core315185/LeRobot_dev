@@ -17,7 +17,12 @@ MAX_START_DIFF = 100
 ALIGN_FLAGS = ["--auto-align", "--max-start-diff", str(MAX_START_DIFF)]
 # Joint 5 crosses the 4095/0 seam: it is range-mapped and aligned in speed mode along its range, so it
 # never takes the short way through the gap between its ends (docs/LOG.md P-004).
-JOINT5_FLAGS = ["--range-files", "dev_calibration/joint5_maxmin.json", "--velocity-ids", "5"]
+# Joint 6 (gripper) is range-mapped as well: the leader travels 1050..2327 while the follower travels
+# 1946..3513, so a 1:1 mapping kept the follower pinned at its lower limit.
+JOINT5_FLAGS = [
+    "--range-files", "dev_calibration/joint5_maxmin.json", "dev_calibration/joint6_range.json",
+    "--velocity-ids", "5",
+]
 TIMEOUT_S = 60
 
 
