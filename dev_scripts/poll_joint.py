@@ -45,7 +45,9 @@ def main():
     names = [f"{p}:{i}" for p, i in targets]
 
     args.log_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = args.log_dir / f"poll_{'_'.join(n.replace(':', '-') for n in names)}_{time.strftime('%Y%m%d_%H%M%S')}.csv"
+    # Path(...).name drops the directory of POSIX ports (/dev/cu.usbmodem...); COM names are unchanged.
+    tags = "_".join(f"{Path(p).name}-{i}" for p, i in targets)
+    csv_path = args.log_dir / f"poll_{tags}_{time.strftime('%Y%m%d_%H%M%S')}.csv"
 
     for port, i in targets:
         res, _ = pk.write1ByteTxRx(ports[port], i, ADDR_TORQUE_ENABLE, 0)
