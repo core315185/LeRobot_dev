@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "direction": "shoulder_pan, right (larger ticks) to left; MIN -> MAX towards larger ticks (no seam); L1 701 <-> F1 703, L1 3192 <-> F1 3144",
+  "min": {
+    "L1": 701,
+    "F1": 703
+  },
+  "max": {
+    "L1": 3192,
+    "F1": 3144
+  },
+  "measured": "2026-12-18, torque off, each arm moved by hand end to end with poll_joint.py --interval 0.2; values read at rest at each end",
+  "log": {
+    "leader": "dev_logs/poll_cu.usbmodem5AE70493211-1_cu.usbmodem5AE70493211-2_cu.usbmodem5AE70493211-3_cu.usbmodem5AE70493211-4_20261218_152335.csv",
+    "follower": "dev_logs/poll_cu.usbmodem5AE70444471-1_cu.usbmodem5AE70444471-2_cu.usbmodem5AE70444471-3_cu.usbmodem5AE70444471-4_20261218_150818.csv"
+  }
+}
