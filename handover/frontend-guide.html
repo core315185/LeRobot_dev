@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>easy_lerobot の画面づくりの手引き</title>
+<style>
+body{margin:0 auto;max-width:860px;padding:32px 20px 64px;color:#222;background:#fff;font:16px/1.75 -apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+h1{font-size:26px;line-height:1.4;margin:0 0 8px} h2{font-size:19px;margin:40px 0 10px}
+.wrap{overflow-x:auto} svg{display:block;width:100%;min-width:640px;height:auto}
+svg text{font-size:14px;fill:#222;paint-order:stroke;stroke:#fff;stroke-width:5px} svg .head+text{stroke:none} svg .b{font-weight:600} svg .s{font-size:13px;fill:#555}
+.life{stroke:#999;stroke-dasharray:4 4} .head{stroke:#777} .n{fill:#f1f1f1} .r{fill:#d9f0e7} .g{fill:#e4e2fa}
+.msg{stroke:#333;stroke-width:1.4} .dash{stroke-dasharray:6 4} .frame{fill:none;stroke:#666;stroke-width:1.2} .loop{fill:none;stroke:#aaa}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #ccc;padding:8px 10px;text-align:left;vertical-align:top} th{background:#f5f5f5;font-weight:600}
+code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f3f3f3;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere} li{margin:6px 0} .meta{color:#555;margin:0}
+@media print{body{padding:0;max-width:none;font-size:11pt} .wrap{overflow:visible} svg{min-width:0;max-height:235mm} tr,li,.wrap{break-inside:avoid} h2{break-after:avoid} @page{margin:14mm}}
+
+pre{background:#f3f3f3;padding:12px 14px;border-radius:6px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+@media print{pre{white-space:pre-wrap;break-inside:avoid}}</style></head><body>
+<h1>easy_lerobot の画面づくりの手引き</h1>
+<p class="meta">フロントエンド担当の方へ　2026-12-24 時点</p>
+<p>easy_lerobot は、ロボットアーム SO-101 をブラウザから動かすアプリです。Python の Streamlit で書かれ、本番ではラズパイの上で動きます。お願いしたいのは画面の見た目と使いやすさです。<b>アームが手元になくても、デモで作業できます。</b></p>
+
+<h2>1. 準備</h2>
+<p>Git と <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> を入れてから、次を実行します。</p>
+<pre>git clone https://github.com/subaru323/LeRobot_dev.git
+cd LeRobot_dev
+git switch -c feat/ui-変更の内容
+cd easy_lerobot</pre>
+<p>ブランチ名の「変更の内容」は、<code>feat/ui-home-buttons</code> のように英数字で付けてください。リポジトリに書き込み権限がない場合は、GitHub でフォークし、自分のフォークを clone します。</p>
+
+<h2>2. デモで動かす</h2>
+<p><code>easy_lerobot</code> フォルダーで実行し、<code>http://localhost:8502</code> を開きます。</p>
+<pre>uv run --no-project --python 3.12 --with "streamlit&lt;2" --with pyserial --with feetech-servo-sdk python run_local.py --demo</pre>
+<p>ミラーと録画は模擬の動きです。ファイルを保存してブラウザを再読み込みすると、変更が表示されます。<code>core/</code> や設定を変えたときは、Ctrl + C で止めて起動し直してください。</p>
+<p><b>アームをつないだ PC で <code>--demo</code> を外すと、本物のアームが動きます。</b>画面の作業では必ず付けてください。</p>
+
+<h2>3. 触るファイル</h2>
+<table><tr><th>ファイル（<code>easy_lerobot/</code> の中）</th><th>内容</th></tr>
+<tr><td><code>views/home.py</code></td><td>最初の画面（モード選択）</td></tr>
+<tr><td><code>views/mirror_mode.py</code></td><td>mirrorMODE。リーダーの動きをフォロワーに映す</td></tr>
+<tr><td><code>views/learn_mode.py</code></td><td>LearnMODE。録画・学習・実行の 3 段階（学習と実行は仮の表示）</td></tr>
+<tr><td><code>views/record.py</code></td><td>録画の画面</td></tr>
+<tr><td><code>core/ui.py</code></td><td>画面で共通に使う部品</td></tr>
+<tr><td><code>core/help.py</code>、<code>assets/help/</code></td><td>ヘルプの文章と絵</td></tr>
+<tr><td><code>.streamlit/config.toml</code></td><td>配色などの設定</td></tr></table>
+
+<h2>4. 変えないでほしいところ</h2>
+<p>アームの動きと安全に関わる部分です。変える必要が出たら、先に相談してください。</p>
+<ul>
+<li><code>core/</code> のうち、上の表にないファイル。アームの制御、起動と停止、機器の判別をしています。</li>
+<li><code>views/mirror_mode.py</code> の <code>MIRROR_OPTIONS</code> と、ミラーの開始・停止・トルクの処理。<code>views/record.py</code> の録画の開始・停止の処理。</li>
+<li><code>app.py</code> のパスワード確認と、接続が切れたときの覆い（<code>connection_guard</code>）。</li>
+<li>リポジトリ直下の <code>dev_calibration/</code>。アームの実測値です。</li>
+</ul>
+
+<h2>5. デザインの条件</h2>
+<ul>
+<li>今の白地のシンプルな見た目を基本にします。</li>
+<li>係の人はスマホで操作します。幅 375px でも崩れないようにしてください。</li>
+<li>ミラー中は「停止」を画面でいちばん大きく、スクロールせずに押せる位置に置きます。</li>
+</ul>
+
+<h2>6. 出す前に確かめること</h2>
+<ol>
+<li>4 つの画面を、PC の幅とスマホの幅で開く。</li>
+<li>デモで、ミラーと録画をそれぞれ開始し、停止できる。</li>
+<li>テストが通る（<code>easy_lerobot</code> フォルダーで実行）。
+<pre>uv run --no-project --python 3.12 --with "streamlit&lt;2" --with pytest pytest tests -q --noconftest</pre></li>
+</ol>
+
+<h2>7. 出し方</h2>
+<p><code>main</code> へ直接 push せず、プルリクエストを出してください。変更前と変更後の画面の画像を付けてもらえると、早く確認できます。</p>
+<pre>git add 変更したファイル
+git commit -m "変更の内容"
+git push -u origin HEAD</pre>
+<p>push した後、GitHub のリポジトリのページからプルリクエストを作れます。</p>
+<p><code>main</code> に入っても、ラズパイの画面はすぐには変わりません。ラズパイで最新版を取り込み、アプリを再起動した時点で反映されます。この作業はリポジトリの管理者が行います。</p>
+</body></html>
