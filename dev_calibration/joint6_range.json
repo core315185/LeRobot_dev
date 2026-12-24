@@ -1,13 +1,14 @@
 {
   "id": 6,
-  "direction": "gripper, MIN -> MAX towards larger ticks (no seam); L6 1050 <-> F6 1946, L6 2327 <-> F6 3513",
+  "direction": "gripper, closed (smaller ticks) to open; MIN -> MAX towards larger ticks (no seam); L6 1049 <-> F6 1957, L6 1521 <-> F6 3428",
   "min": {
-    "L6": 1050,
-    "F6": 1946
+    "L6": 1049,
+    "F6": 1957
   },
   "max": {
-    "L6": 2327,
-    "F6": 3513
+    "L6": 1521,
+    "F6": 3428
   },
-  "measured": "2026-12-07, torque off on both, gripper moved by hand end to end"
+  "measured": "2026-12-18, torque off on both, gripper moved by hand end to end with poll_joint.py --interval 0.2; L6 open end set to 1521 by choice (the log reaches 2322)",
+  "log": "dev_logs/poll_cu.usbmodem5AE70493211-6_cu.usbmodem5AE70444471-6_20261218_154441.csv"
 }

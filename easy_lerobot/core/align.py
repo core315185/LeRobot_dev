@@ -17,8 +17,8 @@ MAX_START_DIFF = 100
 ALIGN_FLAGS = ["--auto-align", "--max-start-diff", str(MAX_START_DIFF)]
 # Joint 5 crosses the 4095/0 seam: it is range-mapped and aligned in speed mode along its range, so it
 # never takes the short way through the gap between its ends (docs/LOG.md P-004).
-# Joint 6 (gripper) is range-mapped as well: the leader travels 1050..2327 while the follower travels
-# 1946..3513, so a 1:1 mapping kept the follower pinned at its lower limit.
+# Joint 6 (gripper) is range-mapped as well: leader 1049..1521 drives the follower over 1957..3428
+# (2026-12-18), so a 1:1 mapping kept the follower pinned at its lower limit.
 # Joints 1-4 are range-mapped from both arms' measured end stops (no seam), so each leader end lands on
 # the follower's end instead of a fixed offset (2026-12-18; e.g. F1 stops at 3144, not 3362).
 JOINT5_FLAGS = [
