@@ -47,6 +47,7 @@
 - 雛形を `deploy/tailscale-acl.example.json` に置く。管理画面の ACL に貼り付けて使う。
 - ssh は Tailscale SSH ではなく、ラズパイの OpenSSH をそのまま使う。今の利用者 `lerobot` とパスワードの運用を変えずに済むためである。
 - Funnel と Serve は有効にしない。
+- 追記：add-guide-pwa は、案内アプリから届くかを確かめるため、Serve（tcp 443）だけを有効にすることを提案している。採用するときに本項とアクセス制御の要件を直す。
 
 ### D4. 直接か中継かを確かめてから使う
 
