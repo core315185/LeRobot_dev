@@ -8,8 +8,8 @@ holds <name>.json (pid, creation time, whether the user asked it to stop) and
 
 Only one hardware process may run at a time because they share the serial ports.
 
-Windows and Linux (Raspberry Pi) differ only in how a process is started, checked and
-stopped; the files and the rules above are the same on both.
+Windows, Linux (Raspberry Pi) and macOS differ only in how a process is started, checked
+and stopped; the files and the rules above are the same on all of them.
 """
 
 import json
@@ -54,6 +54,24 @@ if WINDOWS:
             return created.value
         finally:
             _kernel32.CloseHandle(handle)
+
+elif sys.platform == "darwin":
+
+    def _creation_time(pid: int) -> str | None:
+        """Start time of a live process as printed by ps, or None if it is not running.
+
+        macOS has no /proc. A zombie (exited, not yet reaped) counts as not running.
+        """
+        result = subprocess.run(
+            ["/bin/ps", "-o", "stat=,lstart=", "-p", str(pid)],
+            capture_output=True,
+            text=True,
+            env={"LC_ALL": "C"},
+        )
+        fields = result.stdout.split(None, 1)
+        if len(fields) != 2 or fields[0].startswith("Z"):
+            return None
+        return fields[1].strip()
 
 else:
 
