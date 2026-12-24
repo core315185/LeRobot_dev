@@ -2,7 +2,7 @@ import streamlit as st
 
 from core import startup
 from core.help import help_button
-from core.ui import festival_badge, local_demo, page_title, set_test_mode, test_mode, test_mode_badge
+from core.ui import local_demo, set_test_mode, test_mode, test_mode_badge
 
 MODES = [
     ("mirrorMODE", "views/mirror_mode.py", "リーダーの動きをフォロワーに映す"),
@@ -14,27 +14,20 @@ MODES = [
 st.html(
     """
     <style>
-    .st-key-gear_row { margin-bottom: -2.6rem; position: relative; z-index: 2; }
+    .st-key-title_row { flex-wrap: nowrap; }
+    @media (max-width: 640px) { .st-key-title_row h1 { font-size: 2.2rem; } }
     [class*="st-key-mode_"] button {
         height: 180px;
-        border-radius: 22px;
-        border: 1px solid #2a2a36;
-        background: #15151c;
-        color: #fff;
+        border-radius: 16px;
+        border-width: 2px;
     }
-    [class*="st-key-mode_"] button:hover { border-color: #a78bfa; box-shadow: 0 0 20px rgba(167,139,250,.35); color: #fff; }
     [class*="st-key-mode_"] button p {
         font-size: 0.95rem;
         line-height: 1.8;
     }
     [class*="st-key-mode_"] button p strong {
-        font-size: 2rem;
-        font-weight: 900;
-        font-style: italic;
+        font-size: 1.6rem;
     }
-    [class*="st-key-mode_"] button { height: 150px; background: linear-gradient(180deg, #17171f, #121218);
-        box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-    .st-key-mode_mirrorMODE button { border-color: rgba(167,139,250,.55); }
     </style>
     """
 )
@@ -44,9 +37,10 @@ def on_test_mode_change():
     set_test_mode(st.session_state["_test_mode_toggle"])
 
 
-# Settings gear on its own row at the top right, so it stays there on a narrow phone screen
-# (side-by-side columns stack vertically on phones and pushed it under the title).
-with st.container(horizontal=True, horizontal_alignment="right", key="gear_row"):
+# One horizontal row rather than st.columns: columns stack vertically on phones and would
+# push the settings gear under the title.
+with st.container(horizontal=True, vertical_alignment="center", gap="small", key="title_row"):
+    st.title("easy_lerobot")
     help_button()
     with st.popover("", icon=":material/settings:", help="設定"):
         st.toggle(
@@ -58,8 +52,6 @@ with st.container(horizontal=True, horizontal_alignment="right", key="gear_row")
             help="アームをつながずに画面の流れだけを確かめます。ポート・モーター・ミラー・録画はすべて偽物になります。",
         )
         st.caption("アームなしで画面の流れを確かめるためのモードです。")
-festival_badge()
-page_title("easy_lerobot", "ロボットアームを動かしてみよう")
 
 test_mode_badge()
 if local_demo():
@@ -88,7 +80,7 @@ def readiness():
     log = startup_log()
     checks = startup.run_checks()
     log.update(checks)
-    with st.container(border=True, key="el_card_ready"):
+    with st.container(border=True):
         if startup.ready(checks):
             st.markdown(":green[:material/check_circle: **準備完了**]")
         else:
